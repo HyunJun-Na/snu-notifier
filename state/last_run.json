@@ -1,8 +1,10 @@
 {
- "time": "11/29 12:19",
- "new": 0,
- "instant": 0,
+ "time": "11/30 12:44",
+ "new": 1,
+ "instant": 1,
  "digest": 0,
  "dropped": 0,
- "errors": []
+ "errors": [
+  "기계공학부 학부공지: HTTPSConnectionPool(host='me.snu.ac.kr', port=443): Max retries exceeded with url: /%ED%95%99%EB%B6%80-%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD/ (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)')))"
+ ]
 }
