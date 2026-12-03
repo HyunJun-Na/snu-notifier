@@ -1,10 +1,8 @@
 {
- "time": "12/03 02:53",
- "new": 6,
- "instant": 1,
- "digest": 1,
- "dropped": 4,
- "errors": [
-  "학생처 공지: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
- ]
+ "time": "12/04 06:51",
+ "new": 3,
+ "instant": 2,
+ "digest": 0,
+ "dropped": 1,
+ "errors": []
 }
