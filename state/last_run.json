@@ -1,8 +1,10 @@
 {
- "time": "12/10 19:51",
- "new": 11,
+ "time": "12/12 20:59",
+ "new": 1,
  "instant": 1,
- "digest": 3,
- "dropped": 7,
- "errors": []
+ "digest": 0,
+ "dropped": 0,
+ "errors": [
+  "SNU캘린더 행사: 503 Server Error: Service Unavailable for url: https://www.snu.ac.kr/snunow/events"
+ ]
 }
