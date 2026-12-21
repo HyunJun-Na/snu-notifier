@@ -8,6 +8,7 @@
 4. 아침 리포트 한 통으로 발송:
    🚨 중요(8점↑) → ☀️ 일반(5~7점) → 🗑 걸러진 글 목록
 """
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 import crawler
@@ -88,6 +89,11 @@ def main():
         print(f"[걸러짐] {p['title'][:60]} — {p['verdict'].get('reason', '')}")
 
     header = f"📋 {now.strftime('%m/%d')} SNU 공지 리포트"
+    # profile.md가 지난 실행 이후 바뀌었으면 리포트 머리에 한 줄 알림
+    prof_hash = hashlib.sha256(profile.encode("utf-8")).hexdigest()[:12]
+    prev_hash = store.load_state("profile_hash.json", {"hash": ""})["hash"]
+    if prev_hash and prev_hash != prof_hash:
+        header += "\n✏️ 판정 프로필(profile.md)이 변경되어 오늘부터 새 기준으로 판정했어요."
     today = now.strftime("%Y-%m-%d")
     last_report = store.load_state("report_sent.json", {"date": ""})
     if sections:
@@ -101,6 +107,7 @@ def main():
         store.save_state("report_sent.json", {"date": today})
     # 오늘 이미 리포트를 보냈고 새 글도 없으면 조용히 종료 (예약 이중화 대비)
 
+    store.save_state("profile_hash.json", {"hash": prof_hash})
     store.save_state("last_run.json", {
         "time": now.strftime("%m/%d %H:%M"), "new": len(new_posts),
         "instant": len(instant), "digest": len(digest),

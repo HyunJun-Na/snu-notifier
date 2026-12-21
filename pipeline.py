@@ -5,7 +5,6 @@ import os
 import re
 
 import requests
-from bs4 import BeautifulSoup
 
 ANTHROPIC_API = "https://api.anthropic.com/v1/messages"
 
@@ -27,22 +26,21 @@ def rule_classify(title, keywords):
     return "AMBIGUOUS"
 
 
-# ---------- 프로필 (URL 실시간 참조) ----------
+# ---------- 프로필 (profile.md) ----------
+PROFILE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_profile_text(cfg):
+    """profile.md 원문 (HTML 주석 = 사용 안내는 제외)."""
+    path = os.path.join(PROFILE_DIR, cfg["profile"].get("file", "profile.md"))
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S).strip()
+
+
 def build_profile(cfg):
-    """base 프로필 + 프로필 페이지(github.io) 본문을 합쳐 반환."""
-    profile = str(cfg["profile"]["base"]).strip()
-    url = cfg["profile"].get("url")
-    if url:
-        try:
-            resp = requests.get(url, timeout=15)
-            resp.raise_for_status()
-            text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
-            text = " ".join(text.split())[:2000]
-            if len(text) > 50:
-                profile += f"\n\n[본인 소개 페이지({url}) 내용]\n{text}"
-        except Exception:
-            pass  # 페이지 접속 실패 시 base만 사용
-    return profile
+    """판정에 쓸 프로필 문자열. profile.md가 유일한 기준."""
+    return load_profile_text(cfg)
 
 
 # ---------- 2단계: Claude 판정 ----------

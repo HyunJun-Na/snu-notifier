@@ -6,7 +6,7 @@
   /add 키워드        hard_include에 추가 (무조건 통과)
   /block 키워드      hard_exclude에 추가 (무조건 제외)
   /remove 키워드     양쪽 목록에서 삭제
-  /profile           현재 프로필(참조 URL 포함) 보기
+  /profile           현재 판정 프로필(profile.md) 보기
   /status            마지막 실행 요약
   /help              명령어 안내
 """
@@ -14,6 +14,7 @@ import os
 
 import requests
 
+import pipeline
 import store
 
 API = "https://api.telegram.org/bot{token}/{method}"
@@ -83,9 +84,12 @@ def handle_command(text, cfg):
                 else f"'{arg}' 는 어느 목록에도 없어요. /keywords 로 확인해보세요."), removed
 
     if cmd == "/profile":
-        return (f"👤 기본 프로필:\n{str(cfg['profile']['base']).strip()}\n\n"
-                f"🔗 실시간 참조 페이지: {cfg['profile'].get('url') or '없음'}\n"
-                f"(페이지를 수정하면 다음 실행부터 판정에 자동 반영됩니다)"), False
+        try:
+            prof = pipeline.load_profile_text(cfg)
+        except Exception as e:
+            prof = f"(profile.md 읽기 실패: {e})"
+        return (f"👤 판정 프로필 (profile.md):\n{prof}\n\n"
+                f"수정은 저장소의 profile.md에서 (머지 후 다음 실행부터 반영)"), False
 
     if cmd == "/status":
         st = store.load_state("last_run.json", {})
