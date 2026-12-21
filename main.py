@@ -8,6 +8,7 @@
 4. 아침 리포트 한 통으로 발송:
    🚨 중요(8점↑) → ☀️ 일반(5~7점) → 🗑 걸러진 글 목록
 """
+import hashlib
 from datetime import datetime, timedelta, timezone
 
 import crawler
@@ -25,6 +26,14 @@ def fmt_post(p):
             f"⭐ {v['score']}/10 · {v.get('category', '')} — {v.get('reason', '')}{dl}\n{p['url']}")
 
 
+def _legacy_baselined(sources, seen):
+    """기준선 기능 도입 전 상태 호환: 생활관/LnL(go_board_view 파서가 새로 생긴 소스)만
+    미완료로 두고 나머지 소스는 이미 기준선이 잡힌 것으로 본다."""
+    for s in sources:
+        if s["id"] not in ("snudorm_lnl", "lnl_recruit"):
+            yield s["id"]
+
+
 def main():
     cfg = store.load_config()
 
@@ -39,8 +48,18 @@ def main():
     # 2. 크롤
     seen = set(store.load_state("seen.json", []))
     first_run = len(seen) == 0
-    new_posts, errors = crawler.crawl_all(cfg["sources"], seen)
+    # 기준선이 잡힌 소스 목록. 파일이 없으면(이 기능 도입 전) 기존 소스 중
+    # 이미 글이 수집되던 것만 기준선 완료로 간주한다.
+    baselined = store.load_state("baselined_sources.json", None)
+    if baselined is None:
+        baselined = [] if first_run else list(_legacy_baselined(cfg["sources"], seen))
+    baselined = set(baselined)
+    new_posts, errors = crawler.crawl_all(cfg["sources"], seen,
+                                          None if first_run else baselined)
+    if first_run:
+        baselined = {s["id"] for s in cfg["sources"]}
     store.save_state("seen.json", sorted(seen))
+    store.save_state("baselined_sources.json", sorted(baselined))
 
     now = datetime.now(KST)
     if first_run:
@@ -70,6 +89,11 @@ def main():
         print(f"[걸러짐] {p['title'][:60]} — {p['verdict'].get('reason', '')}")
 
     header = f"📋 {now.strftime('%m/%d')} SNU 공지 리포트"
+    # profile.md가 지난 실행 이후 바뀌었으면 리포트 머리에 한 줄 알림
+    prof_hash = hashlib.sha256(profile.encode("utf-8")).hexdigest()[:12]
+    prev_hash = store.load_state("profile_hash.json", {"hash": ""})["hash"]
+    if prev_hash and prev_hash != prof_hash:
+        header += "\n✏️ 판정 프로필(profile.md)이 변경되어 오늘부터 새 기준으로 판정했어요."
     today = now.strftime("%Y-%m-%d")
     last_report = store.load_state("report_sent.json", {"date": ""})
     if sections:
@@ -83,6 +107,7 @@ def main():
         store.save_state("report_sent.json", {"date": today})
     # 오늘 이미 리포트를 보냈고 새 글도 없으면 조용히 종료 (예약 이중화 대비)
 
+    store.save_state("profile_hash.json", {"hash": prof_hash})
     store.save_state("last_run.json", {
         "time": now.strftime("%m/%d %H:%M"), "new": len(new_posts),
         "instant": len(instant), "digest": len(digest),

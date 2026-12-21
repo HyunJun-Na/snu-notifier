@@ -5,39 +5,42 @@ import os
 import re
 
 import requests
-from bs4 import BeautifulSoup
 
 ANTHROPIC_API = "https://api.anthropic.com/v1/messages"
 
 
 # ---------- 1단계: 규칙 ----------
+def _norm(s):
+    """대소문자·공백 무시 비교용 ("전공 진입" == "전공진입")."""
+    return "".join(str(s).lower().split())
+
+
 def rule_classify(title, keywords):
-    t = title.lower()
+    t = _norm(title)
     for kw in keywords["hard_exclude"]:
-        if str(kw).lower() in t:
+        if _norm(kw) in t:
             return "EXCLUDE"
     for kw in keywords["hard_include"]:
-        if str(kw).lower() in t:
+        if _norm(kw) in t:
             return "INCLUDE"
     return "AMBIGUOUS"
 
 
-# ---------- 프로필 (URL 실시간 참조) ----------
+# ---------- 프로필 (profile.md) ----------
+PROFILE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_profile_text(cfg):
+    """profile.md 원문 (HTML 주석 = 사용 안내는 제외)."""
+    path = os.path.join(PROFILE_DIR, cfg["profile"].get("file", "profile.md"))
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    return re.sub(r"<!--.*?-->", "", text, flags=re.S).strip()
+
+
 def build_profile(cfg):
-    """base 프로필 + 프로필 페이지(github.io) 본문을 합쳐 반환."""
-    profile = str(cfg["profile"]["base"]).strip()
-    url = cfg["profile"].get("url")
-    if url:
-        try:
-            resp = requests.get(url, timeout=15)
-            resp.raise_for_status()
-            text = BeautifulSoup(resp.text, "html.parser").get_text(" ", strip=True)
-            text = " ".join(text.split())[:2000]
-            if len(text) > 50:
-                profile += f"\n\n[본인 소개 페이지({url}) 내용]\n{text}"
-        except Exception:
-            pass  # 페이지 접속 실패 시 base만 사용
-    return profile
+    """판정에 쓸 프로필 문자열. profile.md가 유일한 기준."""
+    return load_profile_text(cfg)
 
 
 # ---------- 2단계: Claude 판정 ----------
@@ -50,7 +53,7 @@ PROMPT = """다음은 서울대 게시판에 올라온 공지 제목이다. 아�
 {title}
 
 JSON만 출력하라 (설명·마크다운 금지):
-{{"score": 0-10 정수, "category": "인턴/채용|장학|교환/유학|봉사|행사|기타", "reason": "한 문장", "deadline": "제목에서 추정되는 마감일 YYYY-MM-DD 또는 null"}}
+{{"score": 0-10 정수, "category": "전공/진학|연구|교환/유학|인턴/채용|장학|행사|기타", "reason": "한 문장", "deadline": "제목에서 추정되는 마감일 YYYY-MM-DD 또는 null"}}
 점수 기준: 8-10 놓치면 안 됨 / 5-7 알아두면 좋음 / 0-4 무관"""
 
 

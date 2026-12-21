@@ -23,6 +23,9 @@ SKIP_HREF = re.compile(
     re.I,
 )
 MIN_TITLE_LEN = 10  # 이보다 짧은 링크 텍스트는 메뉴일 가능성이 높음
+# 생활관/LnL(워드프레스 게시판)은 글 링크가 href가 아니라 onclick="go_board_view('6832')" 형태.
+# 실제 글 주소는 https://<host>/6832/
+BOARD_VIEW = re.compile(r"go_board_view\(\s*'(\d+)'\s*\)")
 
 
 def fetch_board(source):
@@ -34,8 +37,15 @@ def fetch_board(source):
     base_host = urlparse(source["url"]).netloc
     posts, seen_here = [], set()
     for a in soup.find_all("a", href=True):
-        href = urljoin(source["url"], a["href"])
         title = " ".join(a.get_text(" ", strip=True).split())
+        m = BOARD_VIEW.search(a.get("onclick", ""))
+        if m:
+            href = f"https://{base_host}/{m.group(1)}/"
+            if len(title) >= MIN_TITLE_LEN and href not in seen_here:
+                seen_here.add(href)
+                posts.append({"source": source["name"], "title": title, "url": href})
+            continue
+        href = urljoin(source["url"], a["href"])
         if (
             urlparse(href).netloc != base_host
             or SKIP_HREF.search(href)
@@ -50,15 +60,26 @@ def fetch_board(source):
     return posts
 
 
-def crawl_all(sources, seen_urls):
-    """모든 소스를 돌며 새 글만 반환. seen_urls는 in-place 갱신됨."""
+def crawl_all(sources, seen_urls, baselined=None):
+    """모든 소스를 돌며 새 글만 반환. seen_urls·baselined는 in-place 갱신됨.
+
+    baselined: 기준선 저장을 마친 소스 id 집합. 새로 추가(또는 파서가 고쳐진) 소스는
+    첫 수집 때 기존 글을 알림 없이 기준선으로만 저장해서 옛 글 폭탄을 막는다.
+    None이면 이 동작 없이 전부 새 글로 처리(전체 첫 실행용).
+    """
     new_posts, errors = [], []
     for src in sources:
         try:
-            for post in fetch_board(src):
-                if post["url"] not in seen_urls:
-                    seen_urls.add(post["url"])
-                    new_posts.append(post)
+            posts = fetch_board(src)
         except Exception as e:  # 한 게시판이 죽어도 나머지는 계속
             errors.append(f"{src['name']}: {e}")
+            continue
+        silent = baselined is not None and src["id"] not in baselined
+        for post in posts:
+            if post["url"] not in seen_urls:
+                seen_urls.add(post["url"])
+                if not silent:
+                    new_posts.append(post)
+        if baselined is not None and posts:
+            baselined.add(src["id"])
     return new_posts, errors
