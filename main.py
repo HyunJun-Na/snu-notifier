@@ -26,12 +26,15 @@ def fmt_post(p):
             f"⭐ {v['score']}/10 · {v.get('category', '')} — {v.get('reason', '')}{dl}\n{p['url']}")
 
 
+# 기준선 기능 도입 전부터 글이 정상 수집되던 소스. baselined_sources.json이 없을 때만 사용.
+# (생활관/LnL은 파서 수정 전이라 0건이었고, 이후 추가된 소스도 여기 없으므로 첫 회는 기준선만 저장)
+LEGACY_BASELINED = ("me_career", "me_scholarship", "me_undergrad",
+                    "snu_events", "snu_notice", "student_notice")
+
+
 def _legacy_baselined(sources, seen):
-    """기준선 기능 도입 전 상태 호환: 생활관/LnL(go_board_view 파서가 새로 생긴 소스)만
-    미완료로 두고 나머지 소스는 이미 기준선이 잡힌 것으로 본다."""
-    for s in sources:
-        if s["id"] not in ("snudorm_lnl", "lnl_recruit"):
-            yield s["id"]
+    ids = {s["id"] for s in sources}
+    return [i for i in LEGACY_BASELINED if i in ids]
 
 
 def main():
