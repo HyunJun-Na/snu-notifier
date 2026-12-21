@@ -25,6 +25,14 @@ def fmt_post(p):
             f"⭐ {v['score']}/10 · {v.get('category', '')} — {v.get('reason', '')}{dl}\n{p['url']}")
 
 
+def _legacy_baselined(sources, seen):
+    """기준선 기능 도입 전 상태 호환: 생활관/LnL(go_board_view 파서가 새로 생긴 소스)만
+    미완료로 두고 나머지 소스는 이미 기준선이 잡힌 것으로 본다."""
+    for s in sources:
+        if s["id"] not in ("snudorm_lnl", "lnl_recruit"):
+            yield s["id"]
+
+
 def main():
     cfg = store.load_config()
 
@@ -39,8 +47,18 @@ def main():
     # 2. 크롤
     seen = set(store.load_state("seen.json", []))
     first_run = len(seen) == 0
-    new_posts, errors = crawler.crawl_all(cfg["sources"], seen)
+    # 기준선이 잡힌 소스 목록. 파일이 없으면(이 기능 도입 전) 기존 소스 중
+    # 이미 글이 수집되던 것만 기준선 완료로 간주한다.
+    baselined = store.load_state("baselined_sources.json", None)
+    if baselined is None:
+        baselined = [] if first_run else list(_legacy_baselined(cfg["sources"], seen))
+    baselined = set(baselined)
+    new_posts, errors = crawler.crawl_all(cfg["sources"], seen,
+                                          None if first_run else baselined)
+    if first_run:
+        baselined = {s["id"] for s in cfg["sources"]}
     store.save_state("seen.json", sorted(seen))
+    store.save_state("baselined_sources.json", sorted(baselined))
 
     now = datetime.now(KST)
     if first_run:

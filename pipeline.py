@@ -11,13 +11,18 @@ ANTHROPIC_API = "https://api.anthropic.com/v1/messages"
 
 
 # ---------- 1단계: 규칙 ----------
+def _norm(s):
+    """대소문자·공백 무시 비교용 ("전공 진입" == "전공진입")."""
+    return "".join(str(s).lower().split())
+
+
 def rule_classify(title, keywords):
-    t = title.lower()
+    t = _norm(title)
     for kw in keywords["hard_exclude"]:
-        if str(kw).lower() in t:
+        if _norm(kw) in t:
             return "EXCLUDE"
     for kw in keywords["hard_include"]:
-        if str(kw).lower() in t:
+        if _norm(kw) in t:
             return "INCLUDE"
     return "AMBIGUOUS"
 
@@ -50,7 +55,7 @@ PROMPT = """다음은 서울대 게시판에 올라온 공지 제목이다. 아�
 {title}
 
 JSON만 출력하라 (설명·마크다운 금지):
-{{"score": 0-10 정수, "category": "인턴/채용|장학|교환/유학|봉사|행사|기타", "reason": "한 문장", "deadline": "제목에서 추정되는 마감일 YYYY-MM-DD 또는 null"}}
+{{"score": 0-10 정수, "category": "전공/진학|연구|교환/유학|인턴/채용|장학|행사|기타", "reason": "한 문장", "deadline": "제목에서 추정되는 마감일 YYYY-MM-DD 또는 null"}}
 점수 기준: 8-10 놓치면 안 됨 / 5-7 알아두면 좋음 / 0-4 무관"""
 
 
