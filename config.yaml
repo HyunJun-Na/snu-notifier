@@ -74,3 +74,9 @@ sources:
 - id: lnl_recruit
   name: LnL 모집공고
   url: https://lnl.snu.ac.kr/category/board-155-gn-xtmbvylp-20231016160412/
+- id: eng_notice
+  name: 공과대학 공지사항
+  url: https://eng.snu.ac.kr/communication/notice/notice
+- id: snuc_notice
+  name: 학부대학 공지사항
+  url: https://snuc.snu.ac.kr/공지사항/
