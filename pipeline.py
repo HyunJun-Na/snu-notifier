@@ -15,12 +15,16 @@ def _norm(s):
     return "".join(str(s).lower().split())
 
 
-def rule_classify(title, keywords):
+def rule_classify(title, keywords, source_id=None):
     t = _norm(title)
-    for kw in keywords["hard_exclude"]:
+    for kw in keywords.get("hard_exclude") or []:
         if _norm(kw) in t:
             return "EXCLUDE"
-    for kw in keywords["hard_include"]:
+    include = list(keywords.get("hard_include") or [])
+    for group in keywords.get("scoped_include") or []:
+        if source_id in (group.get("sources") or []):
+            include += list(group.get("keywords") or [])
+    for kw in include:
         if _norm(kw) in t:
             return "INCLUDE"
     return "AMBIGUOUS"
@@ -91,7 +95,7 @@ def process_posts(posts, cfg, profile):
     llm_used = 0
 
     for post in posts:
-        rule = rule_classify(post["title"], cfg["keywords"])
+        rule = rule_classify(post["title"], cfg["keywords"], post.get("source_id"))
         if rule == "EXCLUDE":
             post["verdict"] = {"score": 0, "reason": "규칙 제외"}
             dropped.append(post)

@@ -12,16 +12,29 @@ profile:
 
 # ---- 1단계 규칙 필터 (exclude를 include보다 먼저 검사) ----
 # 판정은 profile.md 기준 Claude가 맡고, 키워드는 최소한의 안전장치만 둡니다.
-# hard_include: 절대 놓치면 안 되는 것만. 제목에 있으면 최소 5점(일반 섹션) 보장
-# hard_exclude: 누구에게나 확실한 잡음만. Claude 판정 없이 버림
-# 비교 시 대소문자·띄어쓰기는 무시됩니다 ("전공 진입" == "전공진입")
+# hard_include: 모든 게시판에 적용. 제목에 있으면 최소 5점(일반 섹션) 보장
+# scoped_include: 지정한 게시판(sources의 id)에서만 hard_include처럼 동작
+# hard_exclude: 제목에 있으면 Claude 판정 없이 버림
+# 비교 시 대소문자·띄어쓰기는 무시됩니다 ("SK 하이닉스" == "SK하이닉스")
 keywords:
   hard_include:
-  # 연합전공 (반도체·과학기술의학 연합전공 포함)
-  - 연합전공
+  # 연합전공
   - 과학기술의학
-  # 산학장학생 ("산학 장학생"도 띄어쓰기 무시로 걸림)
-  - 산학장학
+  - HST
+  - 인공지능반도체
+  # 산학장학 프로그램
+  - SSRT
+  - SSSP
+  - Future Builders
+  # 기업
+  - 삼성전자
+  - HD현대
+  - 하이닉스
+  - 현대모비스
+  scoped_include:
+  # 산학장학 일반 키워드: 기계공학부 게시판에서만
+  - sources: [me_career, me_scholarship, me_undergrad]
+    keywords: [산학장학, 산학협력장학, 연구장학생]
   hard_exclude: []
 
 # ---- 3단계 라우팅 ----

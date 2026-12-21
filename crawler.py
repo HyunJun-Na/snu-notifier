@@ -43,7 +43,7 @@ def fetch_board(source):
             href = f"https://{base_host}/{m.group(1)}/"
             if len(title) >= MIN_TITLE_LEN and href not in seen_here:
                 seen_here.add(href)
-                posts.append({"source": source["name"], "title": title, "url": href})
+                posts.append({"source": source["name"], "source_id": source["id"], "title": title, "url": href})
             continue
         href = urljoin(source["url"], a["href"])
         if (
@@ -56,7 +56,7 @@ def fetch_board(source):
         if href in seen_here:
             continue
         seen_here.add(href)
-        posts.append({"source": source["name"], "title": title, "url": href})
+        posts.append({"source": source["name"], "source_id": source["id"], "title": title, "url": href})
     return posts
 
 
