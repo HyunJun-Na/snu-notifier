@@ -37,10 +37,19 @@ def send(text):
 
 
 # ---------- 명령 처리 ----------
+def _fmt_scoped(cfg):
+    out = ""
+    for g in cfg["keywords"].get("scoped_include") or []:
+        out += (f"📍 일부 게시판만 통과 ({', '.join(g.get('sources') or [])})\n"
+                + "\n".join(f"  · {k}" for k in g.get("keywords") or []) + "\n\n")
+    return out
+
+
 def _fmt_keywords(cfg):
     inc = "\n".join(f"  · {k}" for k in cfg["keywords"]["hard_include"])
     exc = "\n".join(f"  · {k}" for k in cfg["keywords"]["hard_exclude"])
     return (f"📌 현재 필터 키워드\n\n✅ 무조건 통과 ({len(cfg['keywords']['hard_include'])}개)\n{inc}\n\n"
+            f"{_fmt_scoped(cfg)}"
             f"🗑 무조건 제외 ({len(cfg['keywords']['hard_exclude'])}개)\n{exc}\n\n"
             f"수정: /add 키워드, /block 키워드, /remove 키워드")
 
