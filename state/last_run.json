@@ -1,8 +1,10 @@
 {
- "time": "12/23 11:57",
- "new": 9,
+ "time": "12/24 11:56",
+ "new": 7,
  "instant": 0,
  "digest": 1,
- "dropped": 8,
- "errors": []
+ "dropped": 6,
+ "errors": [
+  "생활관 LnL공지: 404 Client Error: Not Found for url: https://snudorm.snu.ac.kr/category/board-39-GN-rj1WJYOB-20221110150428/"
+ ]
 }
