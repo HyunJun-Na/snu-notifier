@@ -68,9 +68,6 @@ sources:
 - id: student_notice
   name: 학생처 공지
   url: https://student.snu.ac.kr/공지사항/
-- id: snudorm_lnl
-  name: 생활관 LnL공지
-  url: https://snudorm.snu.ac.kr/category/board-39-GN-rj1WJYOB-20221110150428/
 - id: lnl_recruit
   name: LnL 모집공고
   url: https://lnl.snu.ac.kr/category/board-155-gn-xtmbvylp-20231016160412/
