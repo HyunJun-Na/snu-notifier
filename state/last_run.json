@@ -1,8 +1,8 @@
 {
- "time": "12/29 13:26",
- "new": 7,
- "instant": 1,
- "digest": 0,
- "dropped": 6,
+ "time": "12/30 12:02",
+ "new": 14,
+ "instant": 0,
+ "digest": 3,
+ "dropped": 11,
  "errors": []
 }
