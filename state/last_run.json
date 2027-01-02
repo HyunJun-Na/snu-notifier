@@ -1,10 +1,8 @@
 {
- "time": "01/01 12:19",
- "new": 8,
- "instant": 0,
- "digest": 1,
- "dropped": 7,
- "errors": [
-  "기계공학부 취업및홍보: HTTPSConnectionPool(host='me.snu.ac.kr', port=443): Read timed out. (read timeout=20)"
- ]
+ "time": "01/02 11:56",
+ "new": 1,
+ "instant": 1,
+ "digest": 0,
+ "dropped": 0,
+ "errors": []
 }
